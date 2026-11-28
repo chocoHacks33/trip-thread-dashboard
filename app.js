@@ -108,6 +108,21 @@ function getNextTrip(items) {
   return sortTripsByDate(items)[0] || null;
 }
 
+function getTransportBreakdown(items) {
+  const counts = items.reduce((result, trip) => {
+    result.set(trip.transport, (result.get(trip.transport) || 0) + 1);
+    return result;
+  }, new Map());
+
+  return [...counts.entries()]
+    .map(([transport, count]) => ({
+      transport,
+      count,
+      percent: items.length ? Math.round((count / items.length) * 100) : 0
+    }))
+    .sort((a, b) => b.count - a.count || a.transport.localeCompare(b.transport));
+}
+
 function escapeHtml(value) {
   return String(value)
     .replaceAll("&", "&amp;")
@@ -153,9 +168,32 @@ function renderTrips(items) {
   document.querySelector("#tripStatus").textContent = `${items.length} trips · sorted by departure date`;
 }
 
+function renderTransportInsights(items) {
+  const breakdown = getTransportBreakdown(items);
+  document.querySelector("#transportInsights").innerHTML = breakdown.length
+    ? breakdown.map((item) => `
+        <div class="transport-insight">
+          <strong>${escapeHtml(item.transport)}</strong>
+          <div
+            class="insight-track"
+            role="progressbar"
+            aria-label="${escapeHtml(item.transport)}: ${item.count} of ${items.length} trips"
+            aria-valuemin="0"
+            aria-valuemax="100"
+            aria-valuenow="${item.percent}"
+          >
+            <div class="insight-bar" style="width: ${item.percent}%"></div>
+          </div>
+          <span>${item.percent}%</span>
+        </div>
+      `).join("")
+    : '<p class="panel-note">Add a trip to see your transport mix.</p>';
+}
+
 function init() {
   renderSummary(trips);
   renderTrips(trips);
+  renderTransportInsights(trips);
 }
 
 if (typeof document !== "undefined") {
@@ -170,6 +208,7 @@ if (typeof module !== "undefined") {
     formatDate,
     getNextTrip,
     getTripSummary,
+    getTransportBreakdown,
     parseLocalDate,
     sortTripsByDate,
     trips

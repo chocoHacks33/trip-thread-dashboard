@@ -8,6 +8,7 @@ const {
   formatDate,
   getNextTrip,
   getTripSummary,
+  getTransportBreakdown,
   parseLocalDate,
   sortTripsByDate,
   trips
@@ -55,4 +56,19 @@ test("currency and table rows produce readable, escaped output", () => {
   assert.equal(escapeHtml("<Kyoto & beyond>"), "&lt;Kyoto &amp; beyond&gt;");
   assert.match(createTripRow(trips[0]), /Kyoto/);
   assert.match(createTripRow({ ...trips[0], destination: "<b>Trip</b>" }), /&lt;b&gt;Trip&lt;\/b&gt;/);
+});
+
+test("transport insights rank journey modes by their share of trips", () => {
+  assert.deepEqual(getTransportBreakdown(trips), [
+    { transport: "Flight", count: 4, percent: 67 },
+    { transport: "Coach", count: 1, percent: 17 },
+    { transport: "Rail", count: 1, percent: 17 }
+  ]);
+});
+
+test("transport insights handle empty and single-mode plans", () => {
+  assert.deepEqual(getTransportBreakdown([]), []);
+  assert.deepEqual(getTransportBreakdown(trips.slice(0, 1)), [
+    { transport: "Rail", count: 1, percent: 100 }
+  ]);
 });

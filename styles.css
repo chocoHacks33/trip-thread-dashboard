@@ -171,6 +171,41 @@ h1 {
   font-size: 0.9rem;
 }
 
+.transport-insights {
+  display: grid;
+  gap: 1rem;
+}
+
+.transport-insight {
+  display: grid;
+  grid-template-columns: minmax(90px, 140px) 1fr auto;
+  gap: 0.75rem;
+  align-items: center;
+}
+
+.transport-insight strong,
+.transport-insight span {
+  font-size: 0.9rem;
+}
+
+.transport-insight span {
+  color: var(--muted);
+  font-variant-numeric: tabular-nums;
+}
+
+.insight-track {
+  height: 0.7rem;
+  overflow: hidden;
+  background: var(--ocean-soft);
+  border-radius: 999px;
+}
+
+.insight-bar {
+  height: 100%;
+  background: linear-gradient(90deg, var(--ocean), #2f9b8f);
+  border-radius: inherit;
+}
+
 .table-wrap {
   overflow-x: auto;
 }
@@ -263,5 +298,9 @@ footer {
   .panel-heading {
     align-items: start;
     flex-direction: column;
+  }
+
+  .transport-insight {
+    grid-template-columns: 80px 1fr auto;
   }
 }
