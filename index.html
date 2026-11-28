@@ -1,0 +1,83 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="description" content="A focused dashboard for upcoming trips, reservations, and travel budgets.">
+    <title>Trip Thread Dashboard</title>
+    <link rel="stylesheet" href="styles.css">
+  </head>
+  <body>
+    <header class="site-header">
+      <a class="brand" href="#main">Trip Thread</a>
+      <p>Keep every journey connected.</p>
+    </header>
+
+    <main id="main" class="dashboard">
+      <section class="hero" aria-labelledby="page-title">
+        <div>
+          <p class="eyebrow">Travel planning dashboard</p>
+          <h1 id="page-title">Your next adventures, at a glance</h1>
+          <p class="hero-copy">Review dates, bookings, and budgets without digging through confirmations.</p>
+        </div>
+        <div class="next-trip" aria-live="polite">
+          <span>Next departure</span>
+          <strong id="nextTrip">Loading…</strong>
+        </div>
+      </section>
+
+      <section class="summary-grid" aria-label="Travel overview">
+        <article class="summary-card">
+          <span>Planned trips</span>
+          <strong id="tripCount">0</strong>
+          <small>Across the year</small>
+        </article>
+        <article class="summary-card">
+          <span>Total budget</span>
+          <strong id="totalBudget">$0</strong>
+          <small>For active plans</small>
+        </article>
+        <article class="summary-card">
+          <span>Already booked</span>
+          <strong id="bookedSpend">$0</strong>
+          <small>Confirmed costs</small>
+        </article>
+        <article class="summary-card">
+          <span>Travellers</span>
+          <strong id="travellerCount">0</strong>
+          <small>Total seats planned</small>
+        </article>
+      </section>
+
+      <section class="panel" aria-labelledby="plans-title">
+        <div class="panel-heading">
+          <div>
+            <p class="eyebrow">Itinerary</p>
+            <h2 id="plans-title">Travel plans</h2>
+          </div>
+          <p id="tripStatus" class="panel-note">Sorted by departure date</p>
+        </div>
+
+        <div class="table-wrap">
+          <table>
+            <caption class="visually-hidden">Upcoming travel plans and booking details</caption>
+            <thead>
+              <tr>
+                <th scope="col">Destination</th>
+                <th scope="col">Departure</th>
+                <th scope="col">Status</th>
+                <th scope="col">Travellers</th>
+                <th scope="col">Budget</th>
+                <th scope="col">Booked</th>
+              </tr>
+            </thead>
+            <tbody id="tripRows"></tbody>
+          </table>
+        </div>
+      </section>
+    </main>
+
+    <footer>Trip Thread keeps your plans in the browser—no account required.</footer>
+    <script src="app.js"></script>
+  </body>
+</html>

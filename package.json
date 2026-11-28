@@ -1,0 +1,10 @@
+{
+  "name": "trip-thread-dashboard",
+  "version": "1.0.0",
+  "private": true,
+  "description": "A dependency-free travel-planning dashboard",
+  "scripts": {
+    "test": "node --test",
+    "check": "node --check app.js && node --test"
+  }
+}
