@@ -8,6 +8,7 @@ const {
   formatDate,
   getNextTrip,
   getTripSummary,
+  getTripsByStatus,
   parseLocalDate,
   sortTripsByDate,
   trips
@@ -55,4 +56,18 @@ test("currency and table rows produce readable, escaped output", () => {
   assert.equal(escapeHtml("<Kyoto & beyond>"), "&lt;Kyoto &amp; beyond&gt;");
   assert.match(createTripRow(trips[0]), /Kyoto/);
   assert.match(createTripRow({ ...trips[0], destination: "<b>Trip</b>" }), /&lt;b&gt;Trip&lt;\/b&gt;/);
+});
+
+test("trip status filtering returns only the selected workflow stage", () => {
+  const booked = getTripsByStatus(trips, "Booked");
+
+  assert.deepEqual(booked.map((trip) => trip.destination), ["Kyoto", "Penang"]);
+  assert.ok(booked.every((trip) => trip.status === "Booked"));
+});
+
+test("the all-status option preserves every trip without exposing the source array", () => {
+  const allTrips = getTripsByStatus(trips, "All");
+
+  assert.deepEqual(allTrips, trips);
+  assert.notEqual(allTrips, trips);
 });

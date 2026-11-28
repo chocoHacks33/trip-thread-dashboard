@@ -55,8 +55,19 @@
             <p class="eyebrow">Itinerary</p>
             <h2 id="plans-title">Travel plans</h2>
           </div>
-          <p id="tripStatus" class="panel-note">Sorted by departure date</p>
+          <div class="filter-control">
+            <label for="statusFilter">Trip status</label>
+            <select id="statusFilter">
+              <option value="All">All statuses</option>
+              <option value="Booked">Booked</option>
+              <option value="Planning">Planning</option>
+              <option value="Researching">Researching</option>
+              <option value="Idea">Ideas</option>
+            </select>
+          </div>
         </div>
+
+        <p id="tripStatus" class="panel-note" aria-live="polite">Sorted by departure date</p>
 
         <div class="table-wrap">
           <table>
