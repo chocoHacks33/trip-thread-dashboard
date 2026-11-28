@@ -3,11 +3,13 @@ const assert = require("node:assert/strict");
 
 const {
   createTripRow,
+  daysUntilDate,
   escapeHtml,
   formatCurrency,
   formatDate,
   getNextTrip,
   getTripSummary,
+  getUpcomingTrips,
   parseLocalDate,
   sortTripsByDate,
   trips
@@ -55,4 +57,18 @@ test("currency and table rows produce readable, escaped output", () => {
   assert.equal(escapeHtml("<Kyoto & beyond>"), "&lt;Kyoto &amp; beyond&gt;");
   assert.match(createTripRow(trips[0]), /Kyoto/);
   assert.match(createTripRow({ ...trips[0], destination: "<b>Trip</b>" }), /&lt;b&gt;Trip&lt;\/b&gt;/);
+});
+
+test("departure planner selects trips inside an inclusive future window", () => {
+  const upcoming = getUpcomingTrips(trips, new Date(2027, 0, 1, 23, 45), 90);
+
+  assert.deepEqual(upcoming.map((trip) => trip.destination), ["Kyoto"]);
+  assert.equal(daysUntilDate("2027-02-14", new Date(2027, 0, 1, 23, 45)), 44);
+});
+
+test("calendar-day countdowns stay stable across daylight-saving boundaries", () => {
+  const reference = new Date(2027, 2, 13, 23, 30);
+
+  assert.equal(daysUntilDate("2027-03-14", reference), 1);
+  assert.equal(daysUntilDate("2027-03-20", reference), 7);
 });

@@ -108,6 +108,22 @@ function getNextTrip(items) {
   return sortTripsByDate(items)[0] || null;
 }
 
+function getCalendarStamp(date) {
+  return Date.UTC(date.getFullYear(), date.getMonth(), date.getDate());
+}
+
+function daysUntilDate(dateString, referenceDate = new Date()) {
+  const target = parseLocalDate(dateString);
+  return Math.round((getCalendarStamp(target) - getCalendarStamp(referenceDate)) / 86400000);
+}
+
+function getUpcomingTrips(items, referenceDate = new Date(), windowDays = 90) {
+  return sortTripsByDate(items).filter((trip) => {
+    const daysUntil = daysUntilDate(trip.startDate, referenceDate);
+    return daysUntil >= 0 && daysUntil <= windowDays;
+  });
+}
+
 function escapeHtml(value) {
   return String(value)
     .replaceAll("&", "&amp;")
@@ -153,9 +169,31 @@ function renderTrips(items) {
   document.querySelector("#tripStatus").textContent = `${items.length} trips · sorted by departure date`;
 }
 
+function renderDeparturePlanner(items, referenceDate = new Date()) {
+  const upcoming = getUpcomingTrips(items, referenceDate);
+  const list = document.querySelector("#departureList");
+
+  list.innerHTML = upcoming.length
+    ? upcoming.map((trip) => {
+        const daysUntil = daysUntilDate(trip.startDate, referenceDate);
+        const countdown = daysUntil === 0 ? "Departs today" : `${daysUntil} days to go`;
+        return `
+          <li>
+            <strong>${escapeHtml(trip.destination)}</strong>
+            <span>${formatDate(trip.startDate)} · ${countdown}</span>
+            <span>${escapeHtml(trip.status)} · ${trip.travellers} traveller${trip.travellers === 1 ? "" : "s"}</span>
+          </li>
+        `;
+      }).join("")
+    : '<li class="empty-state">No departures in this window. Your next plans have room to breathe.</li>';
+
+  document.querySelector("#departureStatus").textContent = `${upcoming.length} upcoming ${upcoming.length === 1 ? "trip" : "trips"}`;
+}
+
 function init() {
   renderSummary(trips);
   renderTrips(trips);
+  renderDeparturePlanner(trips);
 }
 
 if (typeof document !== "undefined") {
@@ -165,11 +203,13 @@ if (typeof document !== "undefined") {
 if (typeof module !== "undefined") {
   module.exports = {
     createTripRow,
+    daysUntilDate,
     escapeHtml,
     formatCurrency,
     formatDate,
     getNextTrip,
     getTripSummary,
+    getUpcomingTrips,
     parseLocalDate,
     sortTripsByDate,
     trips
