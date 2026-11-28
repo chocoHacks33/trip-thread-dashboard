@@ -108,6 +108,46 @@ function getNextTrip(items) {
   return sortTripsByDate(items)[0] || null;
 }
 
+function protectSpreadsheetValue(value) {
+  const text = String(value);
+  return /^[\t\r ]*[=+\-@]/.test(text) ? `'${text}` : text;
+}
+
+function escapeCsvCell(value) {
+  return `"${protectSpreadsheetValue(value).replaceAll('"', '""')}"`;
+}
+
+function buildTripsCsv(items) {
+  const rows = [
+    ["Destination", "Country", "Departure", "Status", "Travellers", "Budget USD", "Booked USD", "Transport"],
+    ...sortTripsByDate(items).map((trip) => [
+      trip.destination,
+      trip.country,
+      trip.startDate,
+      trip.status,
+      trip.travellers,
+      trip.budget,
+      trip.booked,
+      trip.transport
+    ])
+  ];
+
+  return rows.map((row) => row.map(escapeCsvCell).join(",")).join("\r\n");
+}
+
+function downloadTripsCsv(items) {
+  const blob = new Blob([buildTripsCsv(items)], { type: "text/csv;charset=utf-8" });
+  const url = URL.createObjectURL(blob);
+  const link = document.createElement("a");
+
+  link.href = url;
+  link.download = "trip-thread-plans.csv";
+  document.body.append(link);
+  link.click();
+  link.remove();
+  URL.revokeObjectURL(url);
+}
+
 function escapeHtml(value) {
   return String(value)
     .replaceAll("&", "&amp;")
@@ -156,6 +196,7 @@ function renderTrips(items) {
 function init() {
   renderSummary(trips);
   renderTrips(trips);
+  document.querySelector("#exportTrips").addEventListener("click", () => downloadTripsCsv(trips));
 }
 
 if (typeof document !== "undefined") {
@@ -164,13 +205,16 @@ if (typeof document !== "undefined") {
 
 if (typeof module !== "undefined") {
   module.exports = {
+    buildTripsCsv,
     createTripRow,
+    escapeCsvCell,
     escapeHtml,
     formatCurrency,
     formatDate,
     getNextTrip,
     getTripSummary,
     parseLocalDate,
+    protectSpreadsheetValue,
     sortTripsByDate,
     trips
   };
