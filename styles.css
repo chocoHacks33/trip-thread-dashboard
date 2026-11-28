@@ -166,9 +166,30 @@ h1 {
 }
 
 .panel-note {
-  margin-bottom: 0;
+  margin-bottom: 0.75rem;
   color: var(--muted);
   font-size: 0.9rem;
+}
+
+.export-button {
+  min-height: 42px;
+  padding: 0.6rem 0.9rem;
+  color: var(--ocean);
+  background: var(--ocean-soft);
+  border: 1px solid transparent;
+  border-radius: 0.65rem;
+  font: inherit;
+  font-weight: 750;
+  cursor: pointer;
+}
+
+.export-button:hover {
+  border-color: var(--ocean);
+}
+
+.export-button:focus-visible {
+  outline: 3px solid rgba(18, 107, 100, 0.25);
+  outline-offset: 2px;
 }
 
 .table-wrap {

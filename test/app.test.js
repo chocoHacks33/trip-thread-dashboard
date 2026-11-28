@@ -2,13 +2,16 @@ const test = require("node:test");
 const assert = require("node:assert/strict");
 
 const {
+  buildTripsCsv,
   createTripRow,
+  escapeCsvCell,
   escapeHtml,
   formatCurrency,
   formatDate,
   getNextTrip,
   getTripSummary,
   parseLocalDate,
+  protectSpreadsheetValue,
   sortTripsByDate,
   trips
 } = require("../app.js");
@@ -55,4 +58,23 @@ test("currency and table rows produce readable, escaped output", () => {
   assert.equal(escapeHtml("<Kyoto & beyond>"), "&lt;Kyoto &amp; beyond&gt;");
   assert.match(createTripRow(trips[0]), /Kyoto/);
   assert.match(createTripRow({ ...trips[0], destination: "<b>Trip</b>" }), /&lt;b&gt;Trip&lt;\/b&gt;/);
+});
+
+test("trip exports include every planning field in departure order", () => {
+  const csv = buildTripsCsv([trips[1], trips[0]]);
+  const lines = csv.split("\r\n");
+
+  assert.equal(lines.length, 3);
+  assert.match(lines[0], /"Destination".*"Booked USD".*"Transport"/);
+  assert.match(lines[1], /"Kyoto","Japan","2027-02-14"/);
+  assert.match(lines[2], /"Da Nang","Vietnam","2027-04-03"/);
+});
+
+test("CSV cells escape quotes and neutralize spreadsheet formulas", () => {
+  assert.equal(escapeCsvCell('Osaka, "Japan"'), '"Osaka, ""Japan"""');
+  assert.equal(protectSpreadsheetValue("=IMPORTXML(A1)"), "'=IMPORTXML(A1)");
+  assert.equal(protectSpreadsheetValue("  +SUM(1,2)"), "'  +SUM(1,2)");
+
+  const csv = buildTripsCsv([{ ...trips[0], destination: "=2+2" }]);
+  assert.match(csv, /"'=2\+2"/);
 });
