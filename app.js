@@ -108,6 +108,14 @@ function getNextTrip(items) {
   return sortTripsByDate(items)[0] || null;
 }
 
+function getTripsByStatus(items, status) {
+  if (!status || status === "All") {
+    return [...items];
+  }
+
+  return items.filter((trip) => trip.status === status);
+}
+
 function escapeHtml(value) {
   return String(value)
     .replaceAll("&", "&amp;")
@@ -156,6 +164,10 @@ function renderTrips(items) {
 function init() {
   renderSummary(trips);
   renderTrips(trips);
+
+  document.querySelector("#statusFilter").addEventListener("change", (event) => {
+    renderTrips(getTripsByStatus(trips, event.target.value));
+  });
 }
 
 if (typeof document !== "undefined") {
@@ -170,6 +182,7 @@ if (typeof module !== "undefined") {
     formatDate,
     getNextTrip,
     getTripSummary,
+    getTripsByStatus,
     parseLocalDate,
     sortTripsByDate,
     trips
