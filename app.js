@@ -67,6 +67,9 @@ const trips = [
   }
 ];
 
+const BUDGET_STORAGE_KEY = "trip-thread-budget-target";
+const DEFAULT_BUDGET_TARGET = 20000;
+
 function formatCurrency(value) {
   return new Intl.NumberFormat("en-US", {
     style: "currency",
@@ -106,6 +109,38 @@ function getTripSummary(items) {
 
 function getNextTrip(items) {
   return sortTripsByDate(items)[0] || null;
+}
+
+function normalizeBudgetTarget(value, fallback = DEFAULT_BUDGET_TARGET) {
+  const target = Number(value);
+  return Number.isFinite(target) && target > 0 ? target : fallback;
+}
+
+function getBudgetSnapshot(items, targetValue) {
+  const target = normalizeBudgetTarget(targetValue);
+  const planned = items.reduce((total, trip) => total + trip.budget, 0);
+  const remaining = target - planned;
+
+  return {
+    target,
+    planned,
+    remaining,
+    percent: Math.round((planned / target) * 100)
+  };
+}
+
+function loadBudgetTarget(storage) {
+  try {
+    return normalizeBudgetTarget(storage.getItem(BUDGET_STORAGE_KEY));
+  } catch {
+    return DEFAULT_BUDGET_TARGET;
+  }
+}
+
+function saveBudgetTarget(storage, value) {
+  const target = normalizeBudgetTarget(value);
+  storage.setItem(BUDGET_STORAGE_KEY, String(target));
+  return target;
 }
 
 function escapeHtml(value) {
@@ -153,9 +188,33 @@ function renderTrips(items) {
   document.querySelector("#tripStatus").textContent = `${items.length} trips · sorted by departure date`;
 }
 
+function renderBudgetTarget(items, targetValue) {
+  const snapshot = getBudgetSnapshot(items, targetValue);
+  const progress = document.querySelector("#budgetProgress");
+
+  document.querySelector("#budgetTarget").value = snapshot.target;
+  document.querySelector("#budgetPlanned").textContent = `${formatCurrency(snapshot.planned)} planned`;
+  document.querySelector("#budgetRemaining").textContent = snapshot.remaining >= 0
+    ? `${formatCurrency(snapshot.remaining)} remains below the target`
+    : `${formatCurrency(Math.abs(snapshot.remaining))} over the target`;
+  progress.value = Math.min(snapshot.percent, 100);
+  progress.textContent = `${snapshot.percent}%`;
+  progress.setAttribute("aria-label", `${snapshot.percent}% of the annual travel budget planned`);
+}
+
+function setupBudgetTarget(items, storage) {
+  renderBudgetTarget(items, loadBudgetTarget(storage));
+  document.querySelector("#budgetForm").addEventListener("submit", (event) => {
+    event.preventDefault();
+    const target = saveBudgetTarget(storage, document.querySelector("#budgetTarget").value);
+    renderBudgetTarget(items, target);
+  });
+}
+
 function init() {
   renderSummary(trips);
   renderTrips(trips);
+  setupBudgetTarget(trips, window.localStorage);
 }
 
 if (typeof document !== "undefined") {
@@ -168,10 +227,14 @@ if (typeof module !== "undefined") {
     escapeHtml,
     formatCurrency,
     formatDate,
+    getBudgetSnapshot,
     getNextTrip,
     getTripSummary,
+    loadBudgetTarget,
+    normalizeBudgetTarget,
     parseLocalDate,
     sortTripsByDate,
+    saveBudgetTarget,
     trips
   };
 }

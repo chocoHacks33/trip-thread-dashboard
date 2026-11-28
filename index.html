@@ -49,6 +49,29 @@
         </article>
       </section>
 
+      <section class="panel budget-panel" aria-labelledby="budget-title">
+        <div class="panel-heading">
+          <div>
+            <p class="eyebrow">Budget guardrail</p>
+            <h2 id="budget-title">Keep the travel year on target</h2>
+          </div>
+          <form id="budgetForm" class="budget-form">
+            <label for="budgetTarget">Annual target (USD)</label>
+            <div>
+              <input id="budgetTarget" name="budgetTarget" type="number" min="1" step="100" required>
+              <button type="submit">Save target</button>
+            </div>
+          </form>
+        </div>
+        <div class="budget-readout">
+          <div>
+            <strong id="budgetPlanned">$0 planned</strong>
+            <span id="budgetRemaining" aria-live="polite"></span>
+          </div>
+          <progress id="budgetProgress" value="0" max="100">0%</progress>
+        </div>
+      </section>
+
       <section class="panel" aria-labelledby="plans-title">
         <div class="panel-heading">
           <div>
