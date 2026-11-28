@@ -171,6 +171,39 @@ h1 {
   font-size: 0.9rem;
 }
 
+.departure-list {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+  gap: 0.75rem;
+  padding: 0;
+  margin: 0;
+  list-style: none;
+}
+
+.departure-list li {
+  display: grid;
+  gap: 0.2rem;
+  padding: 1rem;
+  background: var(--ocean-soft);
+  border-radius: 0.85rem;
+}
+
+.departure-list strong {
+  font-size: 1.05rem;
+}
+
+.departure-list span {
+  color: var(--muted);
+  font-size: 0.85rem;
+}
+
+.departure-list .empty-state {
+  grid-column: 1 / -1;
+  color: var(--muted);
+  background: transparent;
+  border: 1px dashed var(--line);
+}
+
 .table-wrap {
   overflow-x: auto;
 }
