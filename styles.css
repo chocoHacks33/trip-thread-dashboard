@@ -217,6 +217,38 @@ td:first-child {
   font-weight: 750;
 }
 
+.booking-cell {
+  min-width: 150px;
+}
+
+.booking-cell > span:first-child,
+.booking-cell small {
+  display: block;
+}
+
+.booking-cell small {
+  margin-top: 0.2rem;
+  color: var(--muted);
+  font-size: 0.72rem;
+}
+
+.booking-progress {
+  display: block;
+  width: 100%;
+  height: 0.4rem;
+  margin-top: 0.4rem;
+  overflow: hidden;
+  background: var(--line);
+  border-radius: 999px;
+}
+
+.booking-progress > span {
+  display: block;
+  height: 100%;
+  background: var(--ocean);
+  border-radius: inherit;
+}
+
 footer {
   padding: 2rem 0 3rem;
   text-align: center;
