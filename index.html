@@ -58,6 +58,16 @@
           <p id="tripStatus" class="panel-note">Sorted by departure date</p>
         </div>
 
+        <div class="sort-control">
+          <label for="tripSort">Sort travel plans</label>
+          <select id="tripSort">
+            <option value="departure">Departure date</option>
+            <option value="destination">Destination</option>
+            <option value="budget-desc">Budget, highest first</option>
+            <option value="booked-desc">Booked spend, highest first</option>
+          </select>
+        </div>
+
         <div class="table-wrap">
           <table>
             <caption class="visually-hidden">Upcoming travel plans and booking details</caption>

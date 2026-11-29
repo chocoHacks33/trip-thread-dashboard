@@ -9,9 +9,19 @@ const {
   getNextTrip,
   getTripSummary,
   parseLocalDate,
+  sortTrips,
   sortTripsByDate,
   trips
 } = require("../app.js");
+
+test("travel plans support useful configurable sort orders", () => {
+  const sample = [trips[2], trips[0], trips[1]];
+
+  assert.deepEqual(sortTrips(sample, "destination").map((trip) => trip.destination), ["Da Nang", "Kyoto", "Melbourne"]);
+  assert.deepEqual(sortTrips(sample, "budget-desc").map((trip) => trip.id), [3, 1, 2]);
+  assert.deepEqual(sortTrips(sample, "booked-desc").map((trip) => trip.id), [1, 2, 3]);
+  assert.deepEqual(sample.map((trip) => trip.id), [3, 1, 2]);
+});
 
 test("starter data contains varied, complete travel plans", () => {
   assert.equal(trips.length, 6);
