@@ -56,3 +56,11 @@ test("currency and table rows produce readable, escaped output", () => {
   assert.match(createTripRow(trips[0]), /Kyoto/);
   assert.match(createTripRow({ ...trips[0], destination: "<b>Trip</b>" }), /&lt;b&gt;Trip&lt;\/b&gt;/);
 });
+
+test("trip rows include labels for the responsive card layout", () => {
+  const row = createTripRow(trips[0]);
+
+  for (const label of ["Destination", "Departure", "Status", "Travellers", "Budget", "Booked"]) {
+    assert.match(row, new RegExp(`data-label="${label}"`));
+  }
+});
