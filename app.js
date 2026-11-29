@@ -92,6 +92,19 @@ function sortTripsByDate(items) {
   return [...items].sort((a, b) => a.startDate.localeCompare(b.startDate));
 }
 
+function filterTrips(items, query) {
+  const normalizedQuery = query.trim().toLocaleLowerCase();
+
+  if (!normalizedQuery) {
+    return [...items];
+  }
+
+  return items.filter((trip) =>
+    [trip.destination, trip.country, trip.status, trip.transport]
+      .some((value) => value.toLocaleLowerCase().includes(normalizedQuery))
+  );
+}
+
 function getTripSummary(items) {
   return items.reduce(
     (summary, trip) => ({
@@ -147,15 +160,19 @@ function renderSummary(items) {
 }
 
 function renderTrips(items) {
-  document.querySelector("#tripRows").innerHTML = sortTripsByDate(items)
-    .map(createTripRow)
-    .join("");
+  document.querySelector("#tripRows").innerHTML = items.length
+    ? sortTripsByDate(items).map(createTripRow).join("")
+    : '<tr><td class="empty-state" colspan="6">No travel plans match that search.</td></tr>';
   document.querySelector("#tripStatus").textContent = `${items.length} trips · sorted by departure date`;
 }
 
 function init() {
   renderSummary(trips);
   renderTrips(trips);
+
+  document.querySelector("#tripSearch").addEventListener("input", (event) => {
+    renderTrips(filterTrips(trips, event.target.value));
+  });
 }
 
 if (typeof document !== "undefined") {
@@ -166,6 +183,7 @@ if (typeof module !== "undefined") {
   module.exports = {
     createTripRow,
     escapeHtml,
+    filterTrips,
     formatCurrency,
     formatDate,
     getNextTrip,
