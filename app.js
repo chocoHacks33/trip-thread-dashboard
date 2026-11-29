@@ -92,6 +92,30 @@ function sortTripsByDate(items) {
   return [...items].sort((a, b) => a.startDate.localeCompare(b.startDate));
 }
 
+const sortOptions = {
+  departure: {
+    label: "departure date",
+    compare: (a, b) => a.startDate.localeCompare(b.startDate)
+  },
+  destination: {
+    label: "destination",
+    compare: (a, b) => a.destination.localeCompare(b.destination)
+  },
+  "budget-desc": {
+    label: "budget, highest first",
+    compare: (a, b) => b.budget - a.budget
+  },
+  "booked-desc": {
+    label: "booked spend, highest first",
+    compare: (a, b) => b.booked - a.booked
+  }
+};
+
+function sortTrips(items, criterion = "departure") {
+  const option = sortOptions[criterion] || sortOptions.departure;
+  return [...items].sort((a, b) => option.compare(a, b) || a.startDate.localeCompare(b.startDate));
+}
+
 function getTripSummary(items) {
   return items.reduce(
     (summary, trip) => ({
@@ -146,16 +170,21 @@ function renderSummary(items) {
     : "No trips planned";
 }
 
-function renderTrips(items) {
-  document.querySelector("#tripRows").innerHTML = sortTripsByDate(items)
+function renderTrips(items, criterion = "departure") {
+  const option = sortOptions[criterion] || sortOptions.departure;
+  document.querySelector("#tripRows").innerHTML = sortTrips(items, criterion)
     .map(createTripRow)
     .join("");
-  document.querySelector("#tripStatus").textContent = `${items.length} trips · sorted by departure date`;
+  document.querySelector("#tripStatus").textContent = `${items.length} trips · sorted by ${option.label}`;
 }
 
 function init() {
   renderSummary(trips);
   renderTrips(trips);
+
+  document.querySelector("#tripSort").addEventListener("change", (event) => {
+    renderTrips(trips, event.target.value);
+  });
 }
 
 if (typeof document !== "undefined") {
@@ -171,6 +200,7 @@ if (typeof module !== "undefined") {
     getNextTrip,
     getTripSummary,
     parseLocalDate,
+    sortTrips,
     sortTripsByDate,
     trips
   };
