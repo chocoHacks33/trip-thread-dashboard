@@ -6,12 +6,29 @@ const {
   escapeHtml,
   formatCurrency,
   formatDate,
+  getBookingProgress,
   getNextTrip,
   getTripSummary,
   parseLocalDate,
   sortTripsByDate,
   trips
 } = require("../app.js");
+
+test("booking progress is rounded and safely constrained", () => {
+  assert.equal(getBookingProgress({ budget: 3200, booked: 2140 }), 67);
+  assert.equal(getBookingProgress({ budget: 0, booked: 20 }), 0);
+  assert.equal(getBookingProgress({ budget: 100, booked: -10 }), 0);
+  assert.equal(getBookingProgress({ budget: 100, booked: 150 }), 100);
+});
+
+test("trip rows expose accessible booking progress", () => {
+  const row = createTripRow(trips[0]);
+
+  assert.match(row, /role="progressbar"/);
+  assert.match(row, /aria-label="Kyoto booking progress"/);
+  assert.match(row, /aria-valuenow="67"/);
+  assert.match(row, /67% of budget/);
+});
 
 test("starter data contains varied, complete travel plans", () => {
   assert.equal(trips.length, 6);

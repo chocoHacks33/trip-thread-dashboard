@@ -108,6 +108,14 @@ function getNextTrip(items) {
   return sortTripsByDate(items)[0] || null;
 }
 
+function getBookingProgress(trip) {
+  if (trip.budget <= 0) {
+    return 0;
+  }
+
+  return Math.min(100, Math.max(0, Math.round((trip.booked / trip.budget) * 100)));
+}
+
 function escapeHtml(value) {
   return String(value)
     .replaceAll("&", "&amp;")
@@ -118,6 +126,8 @@ function escapeHtml(value) {
 }
 
 function createTripRow(trip) {
+  const bookingProgress = getBookingProgress(trip);
+
   return `
     <tr>
       <td>
@@ -128,7 +138,18 @@ function createTripRow(trip) {
       <td><span class="status-pill">${escapeHtml(trip.status)}</span></td>
       <td>${trip.travellers}</td>
       <td>${formatCurrency(trip.budget)}</td>
-      <td>${formatCurrency(trip.booked)}</td>
+      <td class="booking-cell">
+        <span>${formatCurrency(trip.booked)}</span>
+        <span
+          class="booking-progress"
+          role="progressbar"
+          aria-label="${escapeHtml(trip.destination)} booking progress"
+          aria-valuemin="0"
+          aria-valuemax="100"
+          aria-valuenow="${bookingProgress}"
+        ><span style="width: ${bookingProgress}%"></span></span>
+        <small>${bookingProgress}% of budget</small>
+      </td>
     </tr>
   `;
 }
@@ -168,6 +189,7 @@ if (typeof module !== "undefined") {
     escapeHtml,
     formatCurrency,
     formatDate,
+    getBookingProgress,
     getNextTrip,
     getTripSummary,
     parseLocalDate,
