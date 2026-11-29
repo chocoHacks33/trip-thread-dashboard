@@ -153,9 +153,14 @@ function renderTrips(items) {
   document.querySelector("#tripStatus").textContent = `${items.length} trips · sorted by departure date`;
 }
 
+function printDashboard() {
+  window.print();
+}
+
 function init() {
   renderSummary(trips);
   renderTrips(trips);
+  document.querySelector("#printDashboard").addEventListener("click", printDashboard);
 }
 
 if (typeof document !== "undefined") {
@@ -171,6 +176,7 @@ if (typeof module !== "undefined") {
     getNextTrip,
     getTripSummary,
     parseLocalDate,
+    printDashboard,
     sortTripsByDate,
     trips
   };

@@ -9,9 +9,23 @@ const {
   getNextTrip,
   getTripSummary,
   parseLocalDate,
+  printDashboard,
   sortTripsByDate,
   trips
 } = require("../app.js");
+
+test("print action delegates to the browser print dialog", () => {
+  const previousWindow = global.window;
+  let printCalls = 0;
+  global.window = { print: () => { printCalls += 1; } };
+
+  try {
+    printDashboard();
+    assert.equal(printCalls, 1);
+  } finally {
+    global.window = previousWindow;
+  }
+});
 
 test("starter data contains varied, complete travel plans", () => {
   assert.equal(trips.length, 6);
