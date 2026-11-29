@@ -120,15 +120,15 @@ function escapeHtml(value) {
 function createTripRow(trip) {
   return `
     <tr>
-      <td>
+      <td data-label="Destination">
         ${escapeHtml(trip.destination)}
         <span class="destination-meta">${escapeHtml(trip.country)} · ${escapeHtml(trip.transport)}</span>
       </td>
-      <td>${formatDate(trip.startDate)}</td>
-      <td><span class="status-pill">${escapeHtml(trip.status)}</span></td>
-      <td>${trip.travellers}</td>
-      <td>${formatCurrency(trip.budget)}</td>
-      <td>${formatCurrency(trip.booked)}</td>
+      <td data-label="Departure">${formatDate(trip.startDate)}</td>
+      <td data-label="Status"><span class="status-pill">${escapeHtml(trip.status)}</span></td>
+      <td data-label="Travellers">${trip.travellers}</td>
+      <td data-label="Budget">${formatCurrency(trip.budget)}</td>
+      <td data-label="Booked">${formatCurrency(trip.booked)}</td>
     </tr>
   `;
 }
