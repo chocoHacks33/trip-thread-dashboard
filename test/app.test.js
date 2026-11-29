@@ -4,6 +4,7 @@ const assert = require("node:assert/strict");
 const {
   createTripRow,
   escapeHtml,
+  filterTrips,
   formatCurrency,
   formatDate,
   getNextTrip,
@@ -12,6 +13,14 @@ const {
   sortTripsByDate,
   trips
 } = require("../app.js");
+
+test("travel plans can be searched across useful text fields", () => {
+  assert.deepEqual(filterTrips(trips, "australia").map((trip) => trip.destination), ["Melbourne", "Hobart"]);
+  assert.deepEqual(filterTrips(trips, "BOOKED").map((trip) => trip.destination), ["Kyoto", "Penang"]);
+  assert.deepEqual(filterTrips(trips, " rail ").map((trip) => trip.destination), ["Kyoto"]);
+  assert.equal(filterTrips(trips, "cruise").length, 0);
+  assert.notEqual(filterTrips(trips, ""), trips);
+});
 
 test("starter data contains varied, complete travel plans", () => {
   assert.equal(trips.length, 6);
