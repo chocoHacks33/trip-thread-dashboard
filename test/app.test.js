@@ -37,7 +37,7 @@ test("trips are sorted without mutating their input", () => {
 });
 
 test("next trip returns the earliest departure and handles empty data", () => {
-  assert.equal(getNextTrip([trips[3], trips[1]]).destination, "Da Nang");
+  assert.equal(getNextTrip([trips[3], trips[1]], new Date(2027, 0, 1)).destination, "Da Nang");
   assert.equal(getNextTrip([]), null);
 });
 

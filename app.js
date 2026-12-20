@@ -104,8 +104,9 @@ function getTripSummary(items) {
   );
 }
 
-function getNextTrip(items) {
-  return sortTripsByDate(items)[0] || null;
+function getNextTrip(items, today = new Date()) {
+  const start = new Date(today.getFullYear(), today.getMonth(), today.getDate());
+  return sortTripsByDate(items).find(trip => parseLocalDate(trip.startDate) >= start) ?? null;
 }
 
 function escapeHtml(value) {
@@ -143,7 +144,7 @@ function renderSummary(items) {
   document.querySelector("#travellerCount").textContent = summary.travellers;
   document.querySelector("#nextTrip").textContent = nextTrip
     ? `${nextTrip.destination} · ${formatDate(nextTrip.startDate)}`
-    : "No trips planned";
+    : "No upcoming departures";
 }
 
 function renderTrips(items) {
