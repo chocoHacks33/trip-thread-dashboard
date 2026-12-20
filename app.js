@@ -67,6 +67,15 @@ const trips = [
   }
 ];
 
+function partyNote(items) {
+  const largest = sortTripsByDate(items).reduce((best, trip) => {
+    if (!Number.isInteger(trip.travellers)) return best;
+    return trip.travellers > (best?.travellers ?? 0) ? trip : best;
+  }, null);
+  return largest ? `Largest group: ${largest.destination} (${largest.travellers})`
+    : "No party sizes available";
+}
+
 function formatCurrency(value) {
   return new Intl.NumberFormat("en-US", {
     style: "currency",
@@ -136,6 +145,7 @@ function createTripRow(trip) {
 function renderSummary(items) {
   const summary = getTripSummary(items);
   const nextTrip = getNextTrip(items);
+  document.querySelector("#partyNote").textContent = partyNote(items);
 
   document.querySelector("#tripCount").textContent = summary.count;
   document.querySelector("#totalBudget").textContent = formatCurrency(summary.budget);
@@ -164,6 +174,7 @@ if (typeof document !== "undefined") {
 
 if (typeof module !== "undefined") {
   module.exports = {
+    partyNote,
     createTripRow,
     escapeHtml,
     formatCurrency,
