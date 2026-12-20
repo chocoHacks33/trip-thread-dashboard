@@ -67,6 +67,13 @@ const trips = [
   }
 ];
 
+function overrunNote(items) {
+  const excess = items.reduce((sum, trip) =>
+    sum + Math.max(0, trip.booked - trip.budget), 0);
+  return excess > 0 ? `${formatCurrency(excess)} above individual limits`
+    : "No budget overruns";
+}
+
 function formatCurrency(value) {
   return new Intl.NumberFormat("en-US", {
     style: "currency",
@@ -136,6 +143,7 @@ function createTripRow(trip) {
 function renderSummary(items) {
   const summary = getTripSummary(items);
   const nextTrip = getNextTrip(items);
+  document.querySelector("#overrunNote").textContent = overrunNote(items);
 
   document.querySelector("#tripCount").textContent = summary.count;
   document.querySelector("#totalBudget").textContent = formatCurrency(summary.budget);
@@ -164,6 +172,7 @@ if (typeof document !== "undefined") {
 
 if (typeof module !== "undefined") {
   module.exports = {
+    overrunNote,
     createTripRow,
     escapeHtml,
     formatCurrency,
