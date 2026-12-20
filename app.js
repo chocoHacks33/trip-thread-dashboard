@@ -67,6 +67,12 @@ const trips = [
   }
 ];
 
+function countryNote(items) {
+  const countries = new Set(items.map(trip => trip.country?.trim().toLowerCase())
+    .filter(Boolean));
+  return countries.size === 1 ? "1 country" : `${countries.size} countries`;
+}
+
 function formatCurrency(value) {
   return new Intl.NumberFormat("en-US", {
     style: "currency",
@@ -136,6 +142,7 @@ function createTripRow(trip) {
 function renderSummary(items) {
   const summary = getTripSummary(items);
   const nextTrip = getNextTrip(items);
+  document.querySelector("#countryNote").textContent = countryNote(items);
 
   document.querySelector("#tripCount").textContent = summary.count;
   document.querySelector("#totalBudget").textContent = formatCurrency(summary.budget);
@@ -164,6 +171,7 @@ if (typeof document !== "undefined") {
 
 if (typeof module !== "undefined") {
   module.exports = {
+    countryNote,
     createTripRow,
     escapeHtml,
     formatCurrency,
