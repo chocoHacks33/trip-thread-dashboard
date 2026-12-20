@@ -67,6 +67,11 @@ const trips = [
   }
 ];
 
+function seatBudget({ budget, travellers }) {
+  if (!Number.isInteger(travellers) || travellers < 1) return "Party size unknown";
+  return `${formatCurrency(budget / travellers)} per traveller`;
+}
+
 function formatCurrency(value) {
   return new Intl.NumberFormat("en-US", {
     style: "currency",
@@ -127,7 +132,9 @@ function createTripRow(trip) {
       <td>${formatDate(trip.startDate)}</td>
       <td><span class="status-pill">${escapeHtml(trip.status)}</span></td>
       <td>${trip.travellers}</td>
-      <td>${formatCurrency(trip.budget)}</td>
+      <td>${formatCurrency(trip.budget)}
+        <span class="destination-meta">${seatBudget(trip)}</span>
+      </td>
       <td>${formatCurrency(trip.booked)}</td>
     </tr>
   `;
@@ -164,6 +171,7 @@ if (typeof document !== "undefined") {
 
 if (typeof module !== "undefined") {
   module.exports = {
+    seatBudget,
     createTripRow,
     escapeHtml,
     formatCurrency,
